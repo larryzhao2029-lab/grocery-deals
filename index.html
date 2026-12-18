@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grocery deal finder</title>
+<meta name="claude:search" content="A grocery deal finder: type a ZIP code to see this week's sales, BOGO offers and digital coupons and promo codes on everything a grocery store sells, from eggs and produce to snacks, drinks, frozen food, household, health and beauty, baby and pet items, at nearby grocery stores. Deals show as coupon cards with price, savings, end date and source, filterable by category and store. Like a weekly ad aggregator or coupon app, covering Washington State only, with each store's promo codes, coupon pages and weekly ads.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#151515,#f3f1ea);--mute:light-dark(#5d5a52,#aaa59a);--band:light-dark(#ffd23f,#2a2408);--bandink:light-dark(#151515,#ffe27a);--red:light-dark(#c8102e,#ff6b5e);--line:light-dark(#d9d4c4,#3a3a36);--card:light-dark(#fffdf5,#1b1b19);--chip:light-dark(#f2efe4,#262622)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--band);color:var(--bandink);padding:36px 0 28px}
+h1{font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+.lede{margin:0 0 20px;max-width:62ch;font-size:17px}
+form{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input{font:600 20px Archivo,sans-serif;width:9ch;padding:10px 14px;border:2px solid var(--bandink);border-radius:10px;background:var(--bg);color:var(--ink);min-height:48px;letter-spacing:.06em}
+button{font:600 16px Archivo,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button.go{background:var(--bandink);color:var(--band);border-color:var(--bandink)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.where{margin:14px 0 0;font-weight:600}
+.bar{display:flex;gap:8px;overflow-x:auto;padding:16px 0 4px;scrollbar-width:none}
+.bar button{flex:none;border:1px solid var(--line);background:var(--chip);border-radius:999px;font-weight:600;padding:6px 14px}
+.bar button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.status{color:var(--mute);margin:10px 0 0;min-height:1.5em}
+.bar button .n{margin-left:7px;font-weight:500;opacity:.75}
+.bar button.z{color:var(--mute);background:transparent}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:10px}
+.tools .status{margin:0;flex:1 1 320px}
+.vw{display:flex;flex:none;border:1px solid var(--line);border-radius:999px;background:var(--chip);overflow:hidden}
+.vw:empty{display:none}
+.vw button{border:0;border-radius:999px;padding:6px 16px;font-size:15px}
+.vw button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.groups{margin:14px 0 40px}
+.grp{margin:0 0 32px}
+.gh{display:flex;align-items:center;gap:12px;font-size:22px;line-height:1.2;margin:0 0 12px;padding-bottom:10px;border-bottom:2px solid var(--ink)}
+.gh .cnt{margin-left:auto;font-size:14px;font-weight:600;color:var(--mute);white-space:nowrap}
+.gh .far{display:block;font-size:13px;font-weight:600;color:var(--mute)}
+.grp .grid{margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin:14px 0 40px}
+.c{background:var(--card);border:2px dashed var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:4px}
+.hd{display:flex;align-items:center;gap:10px;min-height:44px}
+.lg{flex:none;height:44px;min-width:44px;max-width:128px;padding:6px 8px;border-radius:9px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden}
+.lg img{display:block;max-height:32px;max-width:110px;width:auto;height:auto}
+.lg.mono{width:44px;padding:0;border:0;color:#fff;font:800 14px/1 Archivo,sans-serif;letter-spacing:-.02em}
+.lg.sm{height:32px;min-width:32px;max-width:72px;padding:3px 5px}.lg.sm img{max-height:22px;max-width:60px}.lg.sm.mono{width:32px;font-size:11px}
+.nm{flex:1;font-size:15px;font-weight:600;line-height:1.2}
+.bd{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:12px;align-items:start;margin-top:6px}
+.bd.np{grid-template-columns:minmax(0,1fr)}
+.bd .tag{display:inline-block;margin-bottom:6px}
+.pic{display:block;width:92px;height:92px;border-radius:12px;object-fit:cover;background:var(--chip)}
+.c .it{font-weight:600;font-size:17px;line-height:1.3}
+.c .pr{font-size:30px;font-weight:800;color:var(--red);line-height:1.1;margin-top:6px}
+.c .was{font-size:14px;color:var(--mute)}
+.c .tm{font-size:14px}
+.c .ft{margin-top:auto;padding-top:8px;font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:600;border-radius:6px;padding:1px 7px;background:var(--band);color:var(--bandink);white-space:nowrap}
+.code{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.code b{font:700 18px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.08em;border:2px dashed var(--red);border-radius:8px;padding:5px 10px;color:var(--ink);background:#fff}
+.code button{min-height:36px;padding:4px 12px;border-radius:8px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+.pg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin-top:2px}.pg a{color:var(--ink);font-weight:600}
+.gh .pg{font-size:13px;font-weight:600}
+.off{font-weight:800;color:var(--red);font-size:14px}
+h2{font-size:26px;line-height:1.15;margin:8px 0 12px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:32px;padding:28px 0 48px;border-top:2px solid var(--ink)}
+ul.st{list-style:none;margin:0;padding:0}
+ul.st li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center}
+.slot{flex:none;width:80px;display:flex;justify-content:center}
+ul.st b{display:block}
+.lnk{border:0;padding:0 2px;min-height:0;text-decoration:underline;color:var(--ink);font-weight:600;text-align:left}
+.empty{border:2px dashed var(--line);border-radius:14px;padding:28px;margin:14px 0 40px;max-width:720px}
+.empty h2{margin-top:0}
+.q{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.q span{background:var(--chip);border-radius:6px;padding:2px 8px;font-size:14px}
+footer{background:var(--ink);color:var(--bg);padding:28px 0;font-size:14px}
+footer p{max-width:72ch;margin:0 0 8px}
+footer summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+footer ul{margin:4px 0 0;padding-left:18px;columns:2 320px;column-gap:28px;font-size:13px;opacity:.85}
+footer li{break-inside:avoid;margin-bottom:3px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Grocery deal finder</h1>
+  <p class="lede">This week's sales, BOGO offers, coupons and promo codes at grocery stores anywhere in Washington State: food and drinks, household, health and beauty, baby and pet items.</p>
+  <form id="f">
+   <label for="zip" style="font-weight:600">Your ZIP</label>
+   <input id="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}" placeholder="98029">
+   <button class="go" type="submit">Find deals</button>
+  </form>
+  <p class="where" id="where">Enter a ZIP code to see deals nearby.</p>
+ </div>
+</header>
+<main class="wrap">
+ <div class="bar" id="cats" role="group" aria-label="Category"></div>
+ <div class="bar" id="chains" role="group" aria-label="Store"></div>
+ <div class="tools"><p class="status" id="status" role="status">Loading deals…</p><div class="vw" id="view" role="group" aria-label="Arrange deals"></div></div>
+ <div id="deals" class="grid"></div>
+ <section class="cols">
+  <div><h2>Stores in this area</h2><ul class="st" id="stores"><li>Pick a ZIP code to list stores.</li></ul></div>
+  <div><h2>Coverage</h2><p id="cov">Areas scanned so far appear here.</p><p><b>Requested areas waiting for a scan</b></p><div class="q" id="queue"><span>None yet</span></div></div>
+ </section>
+</main>
+<footer>
+ <div class="wrap">
+  <p><b>How it works.</b> Every Wednesday, when most chains start a new ad, Claude searches the weekly ads, coupon pages and promo code pages of Washington grocery chains and saves what it finds here. Manufacturer coupons that work at any store show for every Washington ZIP code.</p>
+  <p>Promo codes come from each store's own promo code page and work at online checkout on the store's website or app. Each store's promo, coupon and weekly ad pages are linked under "Stores in this area" and are checked with every Washington scan.</p>
+  <p>Prices come from weekly ads and coupon sites, can vary by store, and need a loyalty card or clipped digital coupon where noted. Check the store app before you shop.</p>
+  <details><summary>Image credits</summary>
+   <p>Product photos show the kind of item on sale, not the exact product. Store logos are trademarks of their owners, shown only to identify each store. All images come from Wikimedia Commons under the licenses listed.</p>
+   <ul id="credits"></ul>
+  </details>
+ </div>
+</footer>
+<script type="application/json" id="media">{"logos":[{"key":"fredmeyer","title":"Fred Meyer logo (2021).svg","src":"img/logos/fredmeyer.png","license":"Public domain","credit":"The Kroger Company","source":"https://commons.wikimedia.org/wiki/File:Fred_Meyer_logo_(2021).svg","names":["Fred Meyer"]},{"key":"qfc","title":"QFC Logo.png","src":"img/logos/qfc.png","license":"CC BY-SA 4.0","credit":"QFCAuthority","source":"https://commons.wikimedia.org/wiki/File:QFC_Logo.png","names":["QFC","Quality Food Centers"]},{"key":"safeway","title":"Safeway logo.svg","src":"img/logos/safeway.png","license":"Public domain","credit":"Safeway","source":"https://commons.wikimedia.org/wiki/File:Safeway_logo.svg","names":["Safeway"]},{"key":"albertsons","title":"Albertsons logo.svg","src":"img/logos/albertsons.png","license":"Public domain","credit":"Albertsons","source":"https://commons.wikimedia.org/wiki/File:Albertsons_logo.svg","names":["Albertsons"]},{"key":"haggen","title":"Haggen logo.svg","src":"img/logos/haggen.png","license":"Public domain","credit":"Haggen Food \u0026 Pharmacy","source":"https://commons.wikimedia.org/wiki/File:Haggen_logo.svg","names":["Haggen","Haggen Food \u0026 Pharmacy"]},{"key":"wholefoods","title":"Whole Foods Market logo.svg","src":"img/logos/wholefoods.png","license":"Public domain","credit":"Unknown author","source":"https://commons.wikimedia.org/wiki/File:Whole_Foods_Market_logo.svg","names":["Whole Foods","Whole Foods Market","WFM"]},{"key":"target","title":"Target Corporation logo.svg","src":"img/logos/target.png","license":"Public domain","credit":"Target Corporation","source":"https://commons.wikimedia.org/wiki/File:Target_Corporation_logo.svg","names":["Target","SuperTarget","Super Target"]},{"key":"walmart","title":"Walmart logo (2025).svg","src":"img/logos/walmart.png","license":"Public domain","credit":"Walmart","source":"https://commons.wikimedia.org/wiki/File:Walmart_logo_(2025).svg","names":["Walmart","Wal-Mart","Walmart Supercenter","Walmart Neighborhood Market"]},{"key":"costco","title":"Costco Wholesale logo 2010-10-26.svg","src":"img/logos/costco.png","license":"Public domain","credit":"Costco Wholesale","source":"https://commons.wikimedia.org/wiki/File:Costco_Wholesale_logo_2010-10-26.svg","names":["Costco","Costco Wholesale"]},{"key":"samsclub","title":"Sam's Club Logo 2020.svg","src":"img/logos/samsclub.png","license":"Public domain","credit":"Walmart Inc","source":"https://commons.wikimedia.org/wiki/File:Sam%27s_Club_Logo_2020.svg","names":["Sam's Club"]},{"key":"traderjoes","title":"Trader Joes Logo.svg","src":"img/logos/traderjoes.png","license":"Public domain","credit":"Trader Joe's","source":"https://commons.wikimedia.org/wiki/File:Trader_Joes_Logo.svg","names":["Trader Joe's"]},{"key":"groceryoutlet","title":"Grocery Outlet new logo.png","src":"img/logos/groceryoutlet.png","license":"Public domain","credit":"Grocery Outlet","source":"https://commons.wikimedia.org/wiki/File:Grocery_Outlet_new_logo.png","names":["Grocery Outlet","Grocery Outlet Bargain Market"]},{"key":"winco","title":"WinCo Foods Logo.svg","src":"img/logos/winco.png","license":"Public domain","credit":"WinCo Foods","source":"https://commons.wikimedia.org/wiki/File:WinCo_Foods_Logo.svg","names":["WinCo","WinCo Foods"]},{"key":"kroger","title":"Kroger logo (1961-2019).svg","src":"img/logos/kroger.png","license":"Public domain","credit":"Kroger","source":"https://commons.wikimedia.org/wiki/File:Kroger_logo_(1961-2019).svg","names":["Kroger"]},{"key":"aldi","title":"Aldi Logo on the outside of shops.svg","src":"img/logos/aldi.png","license":"Public domain","credit":"Adrio","source":"https://commons.wikimedia.org/wiki/File:Aldi_Logo_on_the_outside_of_shops.svg","names":["Aldi"]},{"key":"lidl","title":"Lidl logo.svg","src":"img/logos/lidl.png","license":"CC0","credit":"Wyatt123456Fan","source":"https://commons.wikimedia.org/wiki/File:Lidl_logo.svg","names":["Lidl"]},{"key":"amazonfresh","title":"Amazon Fresh logo 2020.svg","src":"img/logos/amazonfresh.png","license":"Public domain","credit":"Amazon Inc","source":"https://commons.wikimedia.org/wiki/File:Amazon_Fresh_logo_2020.svg","names":["Amazon Fresh","AmazonFresh"]},{"key":"sprouts","title":"Sprouts Farmers Market Logo.png","src":"img/logos/sprouts.png","license":"CC BY-SA 4.0","credit":"SproutsFM","source":"https://commons.wikimedia.org/wiki/File:Sprouts_Farmers_Market_Logo.png","names":["Sprouts","Sprouts Farmers Market"]},{"key":"publix","title":"Publix Logo.svg","src":"img/logos/publix.png","license":"Public domain","credit":"Pbroks13 (uploader)","source":"https://commons.wikimedia.org/wiki/File:Publix_Logo.svg","names":["Publix"]},{"key":"heb","title":"HEB logo.svg","src":"img/logos/heb.png","license":"Public domain","credit":"HEB Grocery Company, LP","source":"https://commons.wikimedia.org/wiki/File:HEB_logo.svg","names":["H-E-B","HEB","H-E-B plus!"]},{"key":"meijer","title":"Meijer logo.svg","src":"img/logos/meijer.png","license":"Public domain","credit":"Meijer, Inc","source":"https://commons.wikimedia.org/wiki/File:Meijer_logo.svg","names":["Meijer"]},{"key":"hyvee","title":"Hy-Vee logo.svg","src":"img/logos/hyvee.png","license":"Public domain","credit":"Unknown author","source":"https://commons.wikimedia.org/wiki/File:Hy-Vee_logo.svg","names":["Hy-Vee","HyVee"]},{"key":"wegmans","title":"WegmansLogo.svg","src":"img/logos/wegmans.png","license":"Public domain","credit":"Wegmans Food Markets","source":"https://commons.wikimedia.org/wiki/File:WegmansLogo.svg","names":["Wegmans"]},{"key":"stopshop","title":"Stop \u0026 Shop 2018 logo.svg","src":"img/logos/stopshop.png","license":"Public domain","credit":"Carnby","source":"https://commons.wikimedia.org/wiki/File:Stop_%26_Shop_2018_logo.svg","names":["Stop \u0026 Shop","Stop and Shop"]},{"key":"giant","title":"Giant Food logo.svg","src":"img/logos/giant.png","license":"Public domain","credit":"SchuminWeb (uploader)","source":"https://commons.wikimedia.org/wiki/File:Giant_Food_logo.svg","names":["Giant","Giant Food"],"states":["MD","VA","DC","DE"]},{"key":"gianteagle","title":"Giant Eagle logo.svg","src":"img/logos/gianteagle.png","license":"Public domain","credit":"Giant Eagle, Inc","source":"https://commons.wikimedia.org/wiki/File:Giant_Eagle_logo.svg","names":["Giant Eagle","Giant Eagle Market District","Market District"]},{"key":"shoprite","title":"ShopRite Logo.png","src":"img/logos/shoprite.png","license":"Public domain","credit":"ShopRite Co","source":"https://commons.wikimedia.org/wiki/File:ShopRite_Logo.png","names":["ShopRite","Shop Rite"]},{"key":"winndixie","title":"Winn-Dixie logo 2026.jpg","src":"img/logos/winndixie.jpg","license":"Public domain","credit":"Winn-Dixie Company, LLC","source":"https://commons.wikimedia.org/wiki/File:Winn-Dixie_logo_2026.jpg","names":["Winn-Dixie","Winn Dixie"]},{"key":"vons","title":"Vons logo.svg","src":"img/logos/vons.png","license":"Public domain","credit":"Vons","source":"https://commons.wikimedia.org/wiki/File:Vons_logo.svg","names":["Vons"]},{"key":"kingsoopers","title":"King Soopers logo.svg","src":"img/logos/kingsoopers.png","license":"Public domain","credit":"King Soopers","source":"https://commons.wikimedia.org/wiki/File:King_Soopers_logo.svg","names":["King Soopers"]},{"key":"frys","title":"Fry's Logo.svg","src":"img/logos/frys.png","license":"Public domain","credit":"Fry's Food and Drug","source":"https://commons.wikimedia.org/wiki/File:Fry%27s_Logo.svg","names":["Fry's","Fry's Food","Fry's Food and Drug","Frys"],"states":["AZ"]},{"key":"smiths","title":"SmithsFoodDrug-logo.png","src":"img/logos/smiths.png","license":"Public domain","credit":"Smith's Food and Drug","source":"https://commons.wikimedia.org/wiki/File:SmithsFoodDrug-logo.png","names":["Smith's","Smith's Food and Drug"],"states":["UT","NV","ID","AZ","NM","WY","MT"]},{"key":"jewelosco","title":"Jewel-Osco logo.svg","src":"img/logos/jewelosco.png","license":"Public domain","credit":"Jewel-Osco","source":"https://commons.wikimedia.org/wiki/File:Jewel-Osco_logo.svg","names":["Jewel-Osco","Jewel Osco","Jewel"]},{"key":"acme","title":"Acme Markets logo.png","src":"img/logos/acme.png","license":"Public domain","credit":"SuperValu Inc","source":"https://commons.wikimedia.org/wiki/File:Acme_Markets_logo.png","names":["Acme","Acme Markets"],"states":["PA","NJ","DE","MD","NY","CT"]},{"key":"weis","title":"Weis Markets logo.svg","src":"img/logos/weis.png","license":"Public domain","credit":"Weis Markets","source":"https://commons.wikimedia.org/wiki/File:Weis_Markets_logo.svg","names":["Weis","Weis Markets"]},{"key":"ingles","title":"Ingles Markets Logo.svg","src":"img/logos/ingles.png","license":"Public domain","credit":"Ingles Markets, Inc","source":"https://commons.wikimedia.org/wiki/File:Ingles_Markets_Logo.svg","names":["Ingles","Ingles Markets"]},{"key":"staterbros","title":"Stater Bros. Markets logo.svg","src":"img/logos/staterbros.png","license":"Public domain","credit":"Stater Bros","source":"https://commons.wikimedia.org/wiki/File:Stater_Bros._Markets_logo.svg","names":["Stater Bros","Stater Bros.","Stater Brothers"]},{"key":"raleys","title":"Raleys logo.svg","src":"img/logos/raleys.png","license":"Public domain","credit":"Raley's Supermarkets","source":"https://commons.wikimedia.org/wiki/File:Raleys_logo.svg","names":["Raley's","Raleys"]},{"key":"savemart","title":"SaveMart logo.png","src":"img/logos/savemart.png","license":"Public domain","credit":"Save Mart Supermarkets","source":"https://commons.wikimedia.org/wiki/File:SaveMart_logo.png","names":["Save Mart","SaveMart","Save Mart Supermarkets"]},{"key":"smartfinal","title":"Smart\u0026Final logo.svg","src":"img/logos/smartfinal.png","license":"Public domain","credit":"Smart \u0026 Final","source":"https://commons.wikimedia.org/wiki/File:Smart%26Final_logo.svg","names":["Smart \u0026 Final","Smart and Final"]},{"key":"schnucks","title":"Schnuck's Logo.PNG","src":"img/logos/schnucks.png","license":"Public domain","credit":"Schnuck's","source":"https://commons.wikimedia.org/wiki/File:Schnuck%27s_Logo.PNG","names":["Schnucks","Schnuck's"]},{"key":"savealot","title":"Save-A-Lot logo.svg","src":"img/logos/savealot.png","license":"Public domain","credit":"Save-A-Lot","source":"https://commons.wikimedia.org/wiki/File:Save-A-Lot_logo.svg","names":["Save A Lot","Save-A-Lot"]},{"key":"tops","title":"Tops Friendly Markets logo.svg","src":"img/logos/tops.png","license":"Public domain","credit":"Tops Friendly Markets","source":"https://commons.wikimedia.org/wiki/File:Tops_Friendly_Markets_logo.svg","names":["Tops","Tops Friendly Markets","Tops Markets"]},{"key":"cubfoods","title":"Cub Logo (2).jpg","src":"img/logos/cubfoods.jpg","license":"Public domain","credit":"Unknown author","source":"https://commons.wikimedia.org/wiki/File:Cub_Logo_(2).jpg","names":["Cub","Cub Foods"]},{"key":"dillons","title":"Dillons logo.svg","src":"img/logos/dillons.png","license":"Public domain","credit":"Dillons","source":"https://commons.wikimedia.org/wiki/File:Dillons_logo.svg","names":["Dillons","Dillons Food Stores"]},{"key":"bigy","title":"Big Y logo.svg","src":"img/logos/bigy.png","license":"Public domain","credit":"Big Y","source":"https://commons.wikimedia.org/wiki/File:Big_Y_logo.svg","names":["Big Y"]},{"key":"rosauers","title":"Rosauers Supermarkets logo.svg","src":"img/logos/rosauers.png","license":"Public domain","credit":"Locke Cole","source":"https://commons.wikimedia.org/wiki/File:Rosauers_Supermarkets_logo.svg","names":["Rosauers"]},{"key":"yokes","title":"Yoke's Fresh Market logo.svg","src":"img/logos/yokes.png","license":"Public domain","credit":"Locke Cole (uploader)","source":"https://commons.wikimedia.org/wiki/File:Yoke%27s_Fresh_Market_logo.svg","names":["Yoke's","Yokes","Yoke's Fresh Market"]},{"key":"uwajimaya","title":"Uwajimaya logo.svg","src":"img/logos/uwajimaya.png","license":"Public domain","credit":"Uwajimaya","source":"https://commons.wikimedia.org/wiki/File:Uwajimaya_logo.svg","names":["Uwajimaya"]},{"key":"pueblo","title":"Pueblo Supermarkets logo.svg","src":"img/logos/pueblo.png","license":"Public domain","credit":"Pueblo Supermarkets","source":"https://commons.wikimedia.org/wiki/File:Pueblo_Supermarkets_logo.svg","names":["Pueblo","Supermercados Pueblo"],"states":["PR","VI"]},{"key":"foodlion","title":"Food lion.png","src":"img/logos/foodlion.png","license":"Public domain","credit":"Food Lion","source":"https://commons.wikimedia.org/wiki/File:Food_lion.png","names":["Food Lion"]},{"key":"harristeeter","title":"Harris-Teeter.png","src":"img/logos/harristeeter.png","license":"CC BY-SA 4.0","credit":"Harris Teeter, LLC","source":"https://commons.wikimedia.org/wiki/File:Harris-Teeter.png","names":["Harris Teeter"]},{"key":"pigglywiggly","title":"Piggly wiggly.png","src":"img/logos/pigglywiggly.png","license":"Public domain","credit":"C\u0026S Wholesale Grocers and Piggly Wiggly","source":"https://commons.wikimedia.org/wiki/File:Piggly_wiggly.png","names":["Piggly Wiggly"]},{"key":"lowesfoods","title":"Lowesfoods.svg","src":"img/logos/lowesfoods.png","license":"Public domain","credit":"Lowes Foods","source":"https://commons.wikimedia.org/wiki/File:Lowesfoods.svg","names":["Lowes Foods","Lowe's Foods"]},{"key":"randalls","title":"Randalls new logo.svg","src":"img/logos/randalls.png","license":"Public domain","credit":"Randalls","source":"https://commons.wikimedia.org/wiki/File:Randalls_new_logo.svg","names":["Randalls"]},{"key":"food4less","title":"Food4Less logo.svg","src":"img/logos/food4less.png","license":"Public domain","credit":"Food 4 Less","source":"https://commons.wikimedia.org/wiki/File:Food4Less_logo.svg","names":["Food 4 Less","Food4Less"]},{"key":"brookshirebrothers","title":"Brookshirebrothers.png","src":"img/logos/brookshirebrothers.png","license":"Public domain","credit":"Brookshire Brothers","source":"https://commons.wikimedia.org/wiki/File:Brookshirebrothers.png","names":["Brookshire Brothers"]},{"key":"festivalfoods","title":"Festival foods.svg","src":"img/logos/festivalfoods.png","license":"Public domain","credit":"Festival Foods","source":"https://commons.wikimedia.org/wiki/File:Festival_foods.svg","names":["Festival Foods"]},{"key":"bashas","title":"Bashas-logo.svg","src":"img/logos/bashas.png","license":"Public domain","credit":"Bashas","source":"https://commons.wikimedia.org/wiki/File:Bashas-logo.svg","names":["Bashas'","Bashas"]},{"key":"freshthyme","title":"Fresh Thyme logo.png","src":"img/logos/freshthyme.png","license":"Public domain","credit":"Fresh Thyme Market","source":"https://commons.wikimedia.org/wiki/File:Fresh_Thyme_logo.png","names":["Fresh Thyme","Fresh Thyme Market"]},{"key":"rouses","title":"Rouses-Markets-Logo.svg","src":"img/logos/rouses.png","license":"Public domain","credit":"Rouses Markets","source":"https://commons.wikimedia.org/wiki/File:Rouses-Markets-Logo.svg","names":["Rouses","Rouses Markets","Rouse's"]},{"key":"keyfood","title":"Key Food logo.svg","src":"img/logos/keyfood.png","license":"Public domain","credit":"Key Food","source":"https://commons.wikimedia.org/wiki/File:Key_Food_logo.svg","names":["Key Food"]},{"key":"elsuper","title":"El Super (logo).png","src":"img/logos/elsuper.png","license":"Public domain","credit":"Chedraui USA","source":"https://commons.wikimedia.org/wiki/File:El_Super_(logo).png","names":["El Super"]},{"key":"carrs","title":"Carrs Safeway Logo.svg","src":"img/logos/carrs.png","license":"Public domain","credit":"Carrs Safeway Alaska Division","source":"https://commons.wikimedia.org/wiki/File:Carrs_Safeway_Logo.svg","names":["Carrs","Carrs Safeway"]},{"key":"pavilions","title":"Pavilions (supermarket) Logo.svg","src":"img/logos/pavilions.png","license":"Public domain","credit":"Pavilions (supermarket)","source":"https://commons.wikimedia.org/wiki/File:Pavilions_(supermarket)_Logo.svg","names":["Pavilions"]},{"key":"starmarket","title":"Star Market Logo.PNG","src":"img/logos/starmarket.png","license":"Public domain","credit":"Star Market","source":"https://commons.wikimedia.org/wiki/File:Star_Market_Logo.PNG","names":["Star Market"],"states":["MA"]},{"key":"hmart","title":"H Mart logo.svg","src":"img/logos/hmart.png","license":"Public domain","credit":"H Mart","source":"https://commons.wikimedia.org/wiki/File:H_Mart_logo.svg","names":["H Mart","H-Mart","HMart"]}],"photos":[{"key":"plantmilk","title":"Oatmilk 1.jpg","src":"img/items/plantmilk.jpg","license":"CC0","credit":"Mx. Granger","source":"https://commons.wikimedia.org/wiki/File:Oatmilk_1.jpg","match":"oat ?milk|oatly|almond ?milk|soy ?milk|plant[- ]based milk","order":0},{"key":"icecream","title":"Sweet Scoops Ice Cream - July 2023 - Sarah Stierch.jpg","src":"img/items/icecream.jpg","license":"CC BY 4.0","credit":"Missvain","source":"https://commons.wikimedia.org/wiki/File:Sweet_Scoops_Ice_Cream_-_July_2023_-_Sarah_Stierch.jpg","match":"ice cream|gelato|frozen yogh?urt|popsicle","order":1},{"key":"yogurt","title":"Yogurt fruit bowl.jpg","src":"img/items/yogurt.jpg","license":"CC BY-SA 4.0","credit":"Jumbocombo0811","source":"https://commons.wikimedia.org/wiki/File:Yogurt_fruit_bowl.jpg","match":"yogh?urt|\\bgreek\\b|kefir","order":2},{"key":"eggs","title":"6-Pack-Chicken-Eggs.jpg","src":"img/items/eggs.jpg","license":"Public domain","credit":"Evan-Amos","source":"https://commons.wikimedia.org/wiki/File:6-Pack-Chicken-Eggs.jpg","match":"\\beggs?\\b|egg whites|eggland","order":3,"defaultFor":["eggs"]},{"key":"cookies","title":"Chocolate chip cookies on cutting board.jpg","src":"img/items/cookies.jpg","license":"CC0","credit":"Mshuang2","source":"https://commons.wikimedia.org/wiki/File:Chocolate_chip_cookies_on_cutting_board.jpg","match":"cookie|oreo|brownie|cake\\b|cakes\\b|donut|doughnut|muffin|pastr|pie\\b","order":4},{"key":"cheese","title":"White cheddar cheese.jpg","src":"img/items/cheese.jpg","license":"Public domain","credit":"Jon Sullivan","source":"https://commons.wikimedia.org/wiki/File:White_cheddar_cheese.jpg","match":"chees|cheddar|mozzarella|parmesan|provolone|\\bbrie\\b","order":5},{"key":"snacks","title":"Potato-Chips.jpg","src":"img/items/snacks.jpg","license":"Public domain","credit":"Evan-Amos","source":"https://commons.wikimedia.org/wiki/File:Potato-Chips.jpg","match":"\\bchips\\b|crisps|doritos|tortilla chips|pretzel|popcorn|cracker|snack","order":6},{"key":"juice","title":"Orange juice 1 edit1.jpg","src":"img/items/juice.jpg","license":"Public domain","credit":"USDA, edited by Arad","source":"https://commons.wikimedia.org/wiki/File:Orange_juice_1_edit1.jpg","match":"juice|lemonade","order":7},{"key":"paper","title":"Toilet paper roll.jpg","src":"img/items/paper.jpg","license":"CC BY-SA 4.0","credit":"Cmann999","source":"https://commons.wikimedia.org/wiki/File:Toilet_paper_roll.jpg","match":"toilet|bath tissue|paper towel|facial tissue|tissues|napkin|charmin|bounty","order":8,"defaultFor":["household"]},{"key":"detergent","title":"Laundry detergent pods.jpg","src":"img/items/detergent.jpg","license":"CC0","credit":"ajcespedes","source":"https://commons.wikimedia.org/wiki/File:Laundry_detergent_pods.jpg","match":"detergent|laundry|dish ?soap|dishwasher|cleaner|bleach|\\bpods\\b|fabric softener","order":9},{"key":"pizza","title":"Whole cheese pizza sliced into eight pieces inside a cardboard delivery box.jpg","src":"img/items/pizza.jpg","license":"CC BY-SA 4.0","credit":"Oleg Yunakov","source":"https://commons.wikimedia.org/wiki/File:Whole_cheese_pizza_sliced_into_eight_pieces_inside_a_cardboard_delivery_box.jpg","match":"pizza","order":10},{"key":"cereal","title":"Bowl of Cereal (Unsplash).jpg","src":"img/items/cereal.jpg","license":"CC0","credit":"Yvens Banatte","source":"https://commons.wikimedia.org/wiki/File:Bowl_of_Cereal_(Unsplash).jpg","match":"cereal|cheerios|flakes|chex|krispies|kellogg|frosted|lucky charms|honey bunches|cinnamon toast","order":11},{"key":"oats","title":"Rolled oats.jpg","src":"img/items/oats.jpg","license":"Public domain","credit":"Hankwang","source":"https://commons.wikimedia.org/wiki/File:Rolled_oats.jpg","match":"\\boats?\\b|oatmeal|granola|quaker","order":12,"defaultFor":["oats"]},{"key":"coffee","title":"Roasted coffee beans.jpg","src":"img/items/coffee.jpg","license":"Public domain","credit":"MarkSweep","source":"https://commons.wikimedia.org/wiki/File:Roasted_coffee_beans.jpg","match":"coffee|k-?cups?|espresso|folgers|starbucks|maxwell","order":13},{"key":"soda","title":"Tumbler of cola with ice (cropped).jpg","src":"img/items/soda.jpg","license":"CC BY 2.0","credit":"Simon Cousins from High Wycombe, England","source":"https://commons.wikimedia.org/wiki/File:Tumbler_of_cola_with_ice_(cropped).jpg","match":"\\bsoda\\b|\\bcola\\b|coca|pepsi|sprite|dr\\.? ?pepper|\\bpop\\b|seltzer|sparkling|mountain dew","order":14},{"key":"water","title":"Glass of water refracting light.jpg","src":"img/items/water.jpg","license":"CC0","credit":"MarshyBoardwalk","source":"https://commons.wikimedia.org/wiki/File:Glass_of_water_refracting_light.jpg","match":"\\bwater\\b","order":15},{"key":"pasta","title":"Whole wheat penne, cooked and uncooked.jpg","src":"img/items/pasta.jpg","license":"CC BY-SA 4.0","credit":"Ragesoss","source":"https://commons.wikimedia.org/wiki/File:Whole_wheat_penne,_cooked_and_uncooked.jpg","match":"pasta|spaghetti|penne|macaroni|noodle|lasagna|rigatoni","order":16},{"key":"rice","title":"White rice on a brown table.jpg","src":"img/items/rice.jpg","license":"CC0","credit":"ImageParty","source":"https://commons.wikimedia.org/wiki/File:White_rice_on_a_brown_table.jpg","match":"\\brice\\b","order":17},{"key":"groundbeef","title":"Hackfleisch-1.jpg","src":"img/items/groundbeef.jpg","license":"CC BY-SA 3.0","credit":"Rainer Zenz","source":"https://commons.wikimedia.org/wiki/File:Hackfleisch-1.jpg","match":"ground (beef|chuck|round|turkey|sirloin)|hamburger|burger","order":18},{"key":"turkey","title":"Roast turkey from fall season.jpg","src":"img/items/turkey.jpg","license":"CC BY 2.0","credit":"Jim, the Photographer","source":"https://commons.wikimedia.org/wiki/File:Roast_turkey_from_fall_season.jpg","match":"turkey","order":19},{"key":"ham","title":"Sliced cooked ham.jpg","src":"img/items/ham.jpg","license":"CC BY 4.0","credit":"Anna.Massini","source":"https://commons.wikimedia.org/wiki/File:Sliced_cooked_ham.jpg","match":"\\bham\\b|spiral","order":20},{"key":"bacon","title":"Bacon strips.jpg","src":"img/items/bacon.jpg","license":"CC BY 2.0","credit":"Didriks from Cambridge, MA, USA","source":"https://commons.wikimedia.org/wiki/File:Bacon_strips.jpg","match":"bacon","order":21},{"key":"shrimp","title":"Gambas Al Ajillo (Spanish Garlic Shrimp).jpg","src":"img/items/shrimp.jpg","license":"CC BY-SA 4.0","credit":"Banej","source":"https://commons.wikimedia.org/wiki/File:Gambas_Al_Ajillo_(Spanish_Garlic_Shrimp).jpg","match":"shrimp|prawn","order":22},{"key":"seafood","title":"Raw salmon fillets.jpg","src":"img/items/seafood.jpg","license":"CC0","credit":"FULVIO_TOGNON","source":"https://commons.wikimedia.org/wiki/File:Raw_salmon_fillets.jpg","match":"salmon|\\bfish\\b|\\bcod\\b|tilapia|tuna|crab|lobster|seafood|pollock|halibut|scallop","order":23},{"key":"chicken","title":"Raw chicken slices.jpg","src":"img/items/chicken.jpg","license":"CC0","credit":"kakyusei","source":"https://commons.wikimedia.org/wiki/File:Raw_chicken_slices.jpg","match":"chicken|wings\\b|drumstick|thigh","order":24},{"key":"pork","title":"Close-up of raw pork chops on a wooden cutting board with fresh herbs ready for cooking.jpg","src":"img/items/pork.jpg","license":"CC BY 2.0","credit":"Shixart1985","source":"https://commons.wikimedia.org/wiki/File:Close-up_of_raw_pork_chops_on_a_wooden_cutting_board_with_fresh_herbs_ready_for_cooking.jpg","match":"pork|\\bchops?\\b|\\bribs?\\b|sausage|hot dogs?\\b(?! buns?)|bratwurst|\\bbrats\\b","order":25},{"key":"beef","title":"Raw beef steak, 2011.jpg","src":"img/items/beef.jpg","license":"CC BY 2.0","credit":"Jellaluna","source":"https://commons.wikimedia.org/wiki/File:Raw_beef_steak,_2011.jpg","match":"beef|steak|tri-?tip|\\broast\\b|brisket|\\bchuck\\b|ribeye|sirloin","order":26,"defaultFor":["meat"]},{"key":"potatoes","title":"Ranger Russet potato SASA.jpg","src":"img/items/potatoes.jpg","license":"OGL 3","credit":"Sylvia Breslin, SASA (Crown copyright)","source":"https://commons.wikimedia.org/wiki/File:Ranger_Russet_potato_SASA.jpg","match":"potato|\\byams?\\b","order":27},{"key":"apples","title":"Red Apple.jpg","src":"img/items/apples.jpg","license":"CC BY 2.0","credit":"Abhijit Tembhekar from Mumbai, India","source":"https://commons.wikimedia.org/wiki/File:Red_Apple.jpg","match":"\\bapples?\\b|honeycrisp|\\bgala\\b|\\bfuji\\b|granny smith","order":28},{"key":"bananas","title":"Bunch of bananas on sale.jpg","src":"img/items/bananas.jpg","license":"CC0","credit":"Wilfredo Rodríguez (Wilfredor)","source":"https://commons.wikimedia.org/wiki/File:Bunch_of_bananas_on_sale.jpg","match":"banana","order":29},{"key":"oranges","title":"Ambersweet oranges.jpg","src":"img/items/oranges.jpg","license":"Public domain","credit":"Unknown author","source":"https://commons.wikimedia.org/wiki/File:Ambersweet_oranges.jpg","match":"orange|mandarin|clementine|cuties|tangerine|citrus|\\blemons?\\b|\\blimes?\\b|grapefruit","order":30},{"key":"berries","title":"Garden strawberry (Fragaria × ananassa) halved.jpg","src":"img/items/berries.jpg","license":"CC BY-SA 4.0","credit":"Ivar Leidus","source":"https://commons.wikimedia.org/wiki/File:Garden_strawberry_(Fragaria_%C3%97_ananassa)_halved.jpg","match":"berr(y|ies)","order":31},{"key":"grapes","title":"Red grapes 2.jpg","src":"img/items/grapes.jpg","license":"CC BY-SA 3.0","credit":"ProjectManhattan","source":"https://commons.wikimedia.org/wiki/File:Red_grapes_2.jpg","match":"grape","order":32},{"key":"avocado","title":"Avocado Hass - single and halved.jpg","src":"img/items/avocado.jpg","license":"CC BY-SA 4.0","credit":"Ivar Leidus","source":"https://commons.wikimedia.org/wiki/File:Avocado_Hass_-_single_and_halved.jpg","match":"avocado|guacamole","order":33},{"key":"tomatoes","title":"Tomatoes plain and sliced.jpg","src":"img/items/tomatoes.jpg","license":"CC BY-SA 3.0","credit":"FoeNyx","source":"https://commons.wikimedia.org/wiki/File:Tomatoes_plain_and_sliced.jpg","match":"tomato","order":34},{"key":"lettuce","title":"Stack of romaine lettuce heads.jpg","src":"img/items/lettuce.jpg","license":"CC0","credit":"Jeffery Martin","source":"https://commons.wikimedia.org/wiki/File:Stack_of_romaine_lettuce_heads.jpg","match":"lettuce|salad|spinach|\\bkale\\b|greens|romaine|cabbage","order":35},{"key":"pantry","title":"Canned and pickled goods.jpg","src":"img/items/pantry.jpg","license":"CC BY-SA 4.0","credit":"Kerem Delialioğlu","source":"https://commons.wikimedia.org/wiki/File:Canned_and_pickled_goods.jpg","match":"peanut butter|canned|\\bsoup\\b|\\bbeans\\b|sauce|salsa|flour|sugar|\\boil\\b|\\bjam\\b|jelly|broth|stuffing|spice|honey|syrup|condiment|ketchup|mustard|mayo","order":36,"defaultFor":["pantry"]},{"key":"butter","title":"Block of butter 20200928 080156.jpg","src":"img/items/butter.jpg","license":"CC BY-SA 4.0","credit":"Salicyna","source":"https://commons.wikimedia.org/wiki/File:Block_of_butter_20200928_080156.jpg","match":"butter|margarine","order":37},{"key":"milk","title":"Glass of milk.jpg","src":"img/items/milk.jpg","license":"CC BY-SA 4.0","credit":"Santeri Viinamäki","source":"https://commons.wikimedia.org/wiki/File:Glass_of_milk.jpg","match":"milk|creamer|half[ -]?(\u0026|and)[ -]?half|eggnog|\\bcream\\b","order":38,"defaultFor":["dairy"]},{"key":"bread","title":"Fresh made bread 05.jpg","src":"img/items/bread.jpg","license":"CC BY-SA 4.0","credit":"FranHogan","source":"https://commons.wikimedia.org/wiki/File:Fresh_made_bread_05.jpg","match":"bread|\\bloaf\\b|sourdough|baguette|\\bbuns?\\b|\\brolls?\\b|bagel|tortilla|english muffin|croissant|pita","order":39,"defaultFor":["bread"]},{"key":"produce","title":"Fresh Vegetables 2.jpg","src":"img/items/produce.jpg","license":"CC BY-SA 4.0","credit":"Gaurav Dhwaj Khadka","source":"https://commons.wikimedia.org/wiki/File:Fresh_Vegetables_2.jpg","match":"vegetable|veggie|produce|onion|pepper|carrot|broccoli|cucumber|\\bcorn\\b|squash|celery|mushroom|melon|pineapple|mango|peach|pear\\b","order":40,"defaultFor":["produce"]}]}</script>
+<script>
+{
+const CATS=[["all","All"],["eggs","Eggs"],["dairy","Milk & dairy"],["bread","Bread"],["oats","Oats & cereal"],["produce","Produce"],["meat","Meat & seafood"],["deli","Deli & bakery"],["frozen","Frozen"],["pantry","Pantry"],["snacks","Snacks & sweets"],["drinks","Drinks"],["household","Household"],["personal","Health & beauty"],["baby","Baby"],["pet","Pet"],["other","Other"],["promo","Promo codes"]];
+const KIND={bogo:"BOGO",digital:"Digital coupon",sale:"Sale",manufacturer:"Mfr coupon",card:"With card",promo:"Promo code"};
+const PAGE={"promo-codes":"Promo codes","digital-coupons":"Digital coupons","weekly-ad":"Weekly ad","member-deals":"Member deals","deals":"Deals"};
+const ST=[[90,99,"AE"],[340,340,"AA"],[962,966,"AP"],[5,5,"NY"],[6,7,"PR"],[8,8,"VI"],[9,9,"PR"],[969,969,"GU"],[10,27,"MA"],[28,29,"RI"],[30,38,"NH"],[39,49,"ME"],[50,54,"VT"],[55,55,"MA"],[56,59,"VT"],[60,69,"CT"],[70,89,"NJ"],[100,149,"NY"],[150,196,"PA"],[197,199,"DE"],[200,200,"DC"],[201,201,"VA"],[202,205,"DC"],[206,219,"MD"],[220,246,"VA"],[247,268,"WV"],[270,289,"NC"],[290,299,"SC"],[300,319,"GA"],[320,349,"FL"],[350,369,"AL"],[370,385,"TN"],[386,397,"MS"],[398,399,"GA"],[400,427,"KY"],[430,459,"OH"],[460,479,"IN"],[480,499,"MI"],[500,528,"IA"],[530,549,"WI"],[550,567,"MN"],[569,569,"DC"],[570,577,"SD"],[580,588,"ND"],[590,599,"MT"],[600,629,"IL"],[630,658,"MO"],[660,679,"KS"],[680,693,"NE"],[700,714,"LA"],[716,729,"AR"],[730,749,"OK"],[750,799,"TX"],[800,816,"CO"],[820,831,"WY"],[832,838,"ID"],[840,847,"UT"],[850,865,"AZ"],[870,884,"NM"],[885,885,"TX"],[889,898,"NV"],[900,961,"CA"],[967,968,"HI"],[970,979,"OR"],[980,994,"WA"],[995,999,"AK"]];
+const $=s=>document.getElementById(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>typeof n==="number"?"$"+n.toFixed(2):"";
+const pad=n=>String(n).padStart(2,"0");
+const now=new Date(),today=now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const day=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||"");return m?MON[+m[2]-1]+" "+(+m[3]):""};
+const stateOf=p=>{const n=+p;const r=ST.find(([a,b])=>n>=a&&n<=b);return r?r[2]:""};
+const MIL=new Set(["AE","AA","AP"]),FAS=/^969(39|4[0-4]|60|70)$/;
+// American Samoa shares prefix 967 with Hawaii; Palau, Micronesia and the Marshall Islands use 969 ZIPs but are not US.
+const stOfZip=z=>z==="96799"?"AS":FAS.test(z)?"FAS":stateOf(z.slice(0,3));
+let db=null,areas=[],deals=[],reqs=[],cat="all",chain="all",zip="",area=null,region=null,wide=false,unsub=null,timer=0,loaded=false;
+let SRC=[];
+let MEDIA={logos:[],photos:[]},DBM=[],LG=new Map(),RULES=[],BYCAT={},BYKEY={};
+const norm=s=>String(s||"").toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]/g,"");
+const SUF=["anddrug","andpharmacy","pharmacy","supermarkets","supermarket","markets","market","foods","food","stores","store","groceries","grocery","fresh","wholesale"];
+const okSrc=s=>typeof s==="string"&&(/^img\/[a-z0-9_\-\/]+\.(png|jpe?g|webp|gif)$/i.test(s)||/^\/_blob\/[A-Za-z0-9_\-]+$/.test(s));
+function indexMedia(){
+ LG=new Map();RULES=[];BYCAT={};BYKEY={};
+ for(const l of [...MEDIA.logos,...DBM.filter(m=>m.kind==="logo")]){if(!okSrc(l.src))continue;for(const n of [l.key,...(l.names||[])]){const k=norm(n);if(k)LG.set(k,l)}}
+ for(const p of [...MEDIA.photos,...DBM.filter(m=>m.kind==="photo")].sort((a,b)=>(a.order??999)-(b.order??999))){
+  if(!okSrc(p.src))continue;BYKEY[p.key]=p;let re=null;try{re=p.match?new RegExp(p.match,"i"):null}catch(e){}
+  if(re)RULES.push([re,p]);for(const c of p.defaultFor||[])BYCAT[c]=p}
+}
+function logoFor(c,st){
+ const ok=l=>l&&(!l.states||!l.states.length||l.states.includes(st)),get=k=>{const l=LG.get(k);return ok(l)?l:null};
+ const n=norm(c);let m=n,r=get(n);
+ for(let i=0;!r&&i<4;i++){const s=SUF.find(x=>m.endsWith(x)&&m.length>x.length+2);if(!s)break;m=m.slice(0,-s.length);r=get(m)}
+ if(!r&&n.length>=6){let b=null;for(const [k,l] of LG)if(k.length>=6&&n.startsWith(k)&&ok(l)&&(!b||k.length>b[0].length))b=[k,l];r=b&&b[1]}
+ return r;
+}
+function srcFor(c,st){
+ const n=norm(c);let b=null;
+ for(const x of SRC){if(x.states&&x.states.length&&!x.states.includes(st))continue;const k=norm(x.chain),y=norm(x.key);if(k===n||y===n)return x;if(k.length>=3&&(n.startsWith(k)||k.startsWith(n))&&(!b||k.length>norm(b.chain).length))b=x}
+ return b;
+}
+function pages(c,st){
+ const x=srcFor(c,st);if(!x||!Array.isArray(x.pages))return "";
+ const l=x.pages.filter(g=>/^https:\/\//.test(g.url||"")).map(g=>`<a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(PAGE[g.type]||g.type)}</a>`);
+ return l.length?`<span class="pg">${l.join("")}</span>`:"";
+}
+function photoFor(d){
+ if(d.photo&&BYKEY[d.photo])return BYKEY[d.photo];
+ const s=String(d.item||"").toLowerCase();for(const [re,p] of RULES)if(re.test(s))return p;
+ return BYCAT[d.cat]||null;
+}
+const CART='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/></svg>';
+function badge(c,st,sm){
+ const l=logoFor(c,st),k=sm?" sm":"";
+ if(l)return `<span class="lg${k}"><img src="${esc(l.src)}" alt="" loading="lazy"></span>`;
+ if(/^any store$/i.test(String(c||"").trim()))return `<span class="lg mono${k}" style="background:var(--ink)" aria-hidden="true">${CART}</span>`;
+ const w=String(c||"?").replace(/['’.]/g,"").replace(/[^A-Za-z0-9 ]/g," ").trim().split(/\s+/).filter(Boolean);
+ const t=w.length>1?w[0][0]+w[1][0]:/^[A-Z0-9]{2,4}$/.test(w[0]||"")?w[0]:(w[0]||"?").slice(0,2);
+ let h=0;for(const ch of String(c||""))h=(h*31+ch.charCodeAt(0))%360;
+ return `<span class="lg mono${k}" style="background:hsl(${h} 45% 34%)" aria-hidden="true">${esc(t.toUpperCase())}</span>`;
+}
+function renderCredits(){
+ const all=[...MEDIA.photos,...MEDIA.logos,...DBM].filter(m=>okSrc(m.src)&&/^https:\/\//.test(m.source||""));
+ $("credits").innerHTML=all.map(m=>`<li><a href="${esc(m.source)}" target="_blank" rel="noopener">${esc(m.title||m.key)}</a> by ${esc(m.credit||"unknown author")}, ${esc(m.license||"see source")}</li>`).join("");
+}
+let view="store";
+try{zip=localStorage.getItem("gdf-zip")||"";const v=localStorage.getItem("gdf-view");if(v==="save"||v==="store")view=v}catch(e){}
+$("zip").value=zip;
+
+function pct(d){if(typeof d.price==="number"&&typeof d.was==="number"&&d.was>d.price)return 1-d.price/d.was;if(d.kind==="bogo")return .5;return 0}
+// cc: deals per category for the chosen store; sc: deals per store for the chosen category; scAll: all stores.
+function chips(cc,sc,scAll){
+ $("cats").innerHTML=CATS.filter(([k])=>!cc||k==="all"||k===cat||cc[k]).map(([k,l])=>{const n=cc?cc[k]||0:null;return `<button type="button" data-c="${k}" aria-pressed="${k===cat}"${n===0&&k!==cat?' class="z"':""}>${l}${n===null?"":`<span class="n">${n}</span>`}</button>`}).join("");
+ const ch=sc?Object.keys(sc).sort((a,b)=>(a==="Any store")-(b==="Any store")||a.localeCompare(b)):[];
+ if(sc&&chain!=="all"&&!ch.includes(chain))ch.push(chain);
+ $("chains").innerHTML=ch.length>1||chain!=="all"?["all",...ch].map(c=>`<button type="button" data-s="${esc(c)}" aria-pressed="${c===chain}">${c==="all"?"All stores":c==="Any store"?"Any store (coupons)":esc(c)}<span class="n">${c==="all"?scAll:sc[c]||0}</span></button>`).join(""):"";
+ $("view").innerHTML=sc?[["store","By store"],["save","Biggest savings"]].map(([k,l])=>`<button type="button" data-v="${k}" aria-pressed="${k===view}">${l}</button>`).join(""):"";
+}
+function card(d,st,showStore){
+ const off=pct(d),src=/^https:\/\//.test(d.source||"")?`<a href="${esc(d.source)}" target="_blank" rel="noopener">Source</a>`:"",ph=d.kind==="promo"?null:photoFor(d);
+ return `<article class="c">${showStore?`<div class="hd">${badge(d.chain,st)}<span class="nm">${esc(d.chain)}</span></div>`:""}
+  <div class="bd${ph?"":" np"}"><div>${d.kind?`<span class="tag">${esc(KIND[d.kind]||d.kind)}</span>`:""}
+  <div class="it">${esc(d.item)}</div>
+  <div class="pr">${esc(d.label||money(d.price))}</div>
+  ${typeof d.was==="number"?`<div class="was">was ${money(d.was)}${off?` · <span class="off">${Math.round(off*100)}% off</span>`:""}</div>`:""}
+  ${d.code?`<div class="code"><b>${esc(d.code)}</b><button type="button" data-copy="${esc(d.code)}">Copy code</button></div>`:""}
+  ${d.terms?`<div class="tm">${esc(d.terms)}</div>`:""}</div>${ph?`<img class="pic" src="${esc(ph.src)}" alt="" loading="lazy">`:""}</div>
+  <div class="ft"><span>${d.ends?"Ends "+day(d.ends):""}</span>${src}</div></article>`;
+}
+function render(){
+ const p=zip.slice(0,3),stt=zip.length===5?stOfZip(zip):"";
+ const pm=a=>!a.zips&&(a.prefixes||[]).includes(p);
+ area=zip.length!==5||stt!=="WA"?null:areas.find(a=>(a.zips||[]).includes(zip))||areas.find(a=>a.parent&&pm(a))||areas.find(pm)||null;
+ region=area&&area.parent?areas.find(a=>a.id===area.parent)||null:area;
+ const w=$("where");
+ if(zip.length!==5){chips();w.textContent="Enter a ZIP code to see deals nearby.";$("deals").innerHTML="";$("status").textContent="";return renderSide()}
+ if(!area){
+  chips();
+  const why=MIL.has(stt)?"mil":stt==="FAS"?"fas":!stt?"bad":stt!=="WA"?"out":"new",queued=reqs.some(r=>r.prefix===p);
+  w.textContent=why==="mil"?`${zip} is a military mail ZIP code.`:why==="fas"?`${zip} is outside the US states and territories.`:why==="bad"?`${zip} doesn't look like a US ZIP code.`:why==="out"?`${zip} is in ${stt}. This site covers Washington only.`:`${zip} (${stt}) isn't covered yet.`;
+  $("status").textContent="";
+  const body=why==="mil"?`<h2>Military mail ZIP code</h2><p>APO, FPO and DPO addresses shop at commissaries and exchanges, which aren't covered here. Enter the ZIP code of where you shop to see deals.</p>`
+   :why==="fas"?`<h2>Not covered</h2><p>This site covers Washington State only.</p>`
+   :why==="out"?`<h2>Washington only</h2><p>This site tracks grocery deals in Washington State. Enter a Washington ZIP code (980xx to 994xx) to see deals.</p>`
+   :why==="bad"?`<h2>No deals for ${esc(zip)}</h2><p>That doesn't look like a US ZIP code. Check the number and try again.</p>`
+   :`<h2>No deals for ${esc(zip)} yet</h2><p>This area isn't set up yet. Ask for it and it joins the scan queue.</p>${queued?"<p><b>Your area is already in the queue.</b></p>":db?`<button class="go" type="button" id="ask" style="background:var(--ink);color:var(--bg)">Request ${esc(stt)} ${esc(p)}xx</button> <span id="askmsg"></span>`:"<p>Sign in to claude.ai to request an area.</p>"}`;
+  $("deals").outerHTML=`<div id="deals" class="empty">${body}</div>`;
+  return renderSide();
+ }
+ const sc=area.lastScanned||region&&region.lastScanned,ae=area.adsEnd||region&&region.adsEnd;
+ w.textContent=`${area.label||area.id}${region&&region!==area?" ("+(region.label||region.id)+")":""}${sc?" · scanned "+day(sc):""}${ae?" · ads run through "+day(ae):""}`;
+ const near=new Set((area.stores||[]).map(s=>s.chain)),local=d=>wide||near.size<3||near.has(d.chain)||d.kind==="manufacturer"||d.chain==="Any store";
+ const live=deals.filter(d=>!d.ends||d.ends>=today),vis=live.filter(local);
+ const inCat=d=>cat==="all"||d.cat===cat,inCh=d=>chain==="all"||d.chain===chain;
+ const perCat={all:0},perStore={};let storeAll=0;
+ for(const d of vis){if(inCh(d)){perCat.all++;perCat[d.cat]=(perCat[d.cat]||0)+1}if(inCat(d)){storeAll++;if(d.chain)perStore[d.chain]=(perStore[d.chain]||0)+1}}
+ chips(perCat,perStore,storeAll);
+ const list=vis.filter(d=>inCat(d)&&inCh(d)).sort((a,b)=>pct(b)-pct(a)||(a.price??99)-(b.price??99)),hidden=live.filter(d=>inCat(d)&&inCh(d)).length-list.length;
+ const el=$("deals"),st=area.state||stt,nearby=near.size>=3;
+ if(view==="store"){
+  const g=new Map();for(const d of list){const k=d.chain||"Other";if(!g.has(k))g.set(k,[]);g.get(k).push(d)}
+  const best=a=>Math.max(...a.map(pct));
+  const groups=[...g].sort((a,b)=>(a[0]==="Any store")-(b[0]==="Any store")||(nearby?near.has(b[0])-near.has(a[0]):0)||b[1].length-a[1].length||best(b[1])-best(a[1])||a[0].localeCompare(b[0]));
+  el.className="groups";
+  el.innerHTML=groups.map(([c,ds])=>`<section class="grp"><h2 class="gh">${badge(c,st)}<span>${c==="Any store"?"Coupons for any store":esc(c)}${nearby&&c!=="Any store"&&!near.has(c)?'<span class="far">No store in your area</span>':""}${c==="Any store"?"":pages(c,st)}</span><span class="cnt">${ds.length} deal${ds.length>1?"s":""}</span></h2><div class="grid">${ds.map(d=>card(d,st,false)).join("")}</div></section>`).join("");
+ }else{el.className="grid";el.innerHTML=list.map(d=>card(d,st,true)).join("")}
+ const nStores=new Set(list.map(d=>d.chain).filter(c=>c&&c!=="Any store")).size;
+ const rg=region||area,waiting=!rg.lastScanned,asked=reqs.some(r=>r.prefix===p);
+ const pre=waiting?`Local ads for ${esc(rg.label||rg.id)} haven't been scanned yet, so national deals show for now. ${asked?"It's near the front of the queue.":db?'<button type="button" id="ask" class="lnk">Move it up the queue</button> <span id="askmsg"></span>':""}<br>`:"";
+ $("status").innerHTML=pre+(loaded?(list.length?`${list.length} deal${list.length>1?"s":""}${nStores?(nearby&&!wide?` at ${nStores} store${nStores>1?"s":""} near you`:` from ${nStores} store${nStores>1?"s":""}`):""}${view==="store"?", grouped by store.":", biggest savings first."}`:deals.length?"No deals match these filters.":"No deals saved for this area yet. The next weekly scan will add them.")+(hidden?` <button type="button" id="wide" class="lnk">Show ${hidden} more from stores elsewhere in the region</button>`:wide&&near.size>=3?` <button type="button" id="wide" class="lnk">Show only stores near you</button>`:""):"Loading deals…");
+ renderSide();
+}
+function renderSide(){
+ const st=area?area.state||stOfZip(zip):"";
+ $("stores").innerHTML=area&&(area.stores||[]).length?area.stores.map(s=>`<li><span class="slot">${badge(s.chain,st,true)}</span><span><b>${esc(s.chain)}</b>${esc(s.address)}${pages(s.chain,st)}</span></li>`).join(""):`<li>${area?"Store list comes with the next scan.":"Pick a covered ZIP code to list stores."}</li>`;
+ const all=areas.filter(a=>a.id!=="us-national"),loc=all.filter(a=>a.parent),by={};
+ for(const a of loc)(by[a.state]=by[a.state]||[]).push(a.label||a.id);
+ const sts=[...new Set(all.map(a=>a.state).filter(Boolean))],done=sts.filter(s=>all.some(a=>a.state===s&&!a.parent&&a.lastScanned));
+ const wa=all.filter(a=>a.state==="WA"&&!a.parent),last=wa.map(a=>a.lastScanned).filter(Boolean).sort().pop();
+ $("cov").textContent=!wa.length?"No areas set up yet.":`Washington only: ${wa.length} region${wa.length>1?"s":""}${last?", last scanned "+day(last):""}. `+(by.WA?`Local areas: ${by.WA.join(", ")}.`:"");
+ $("queue").innerHTML=reqs.length?reqs.map(r=>`<span>${esc(r.state)} ${esc(r.prefix)}xx</span>`).join(""):"<span>None yet</span>";
+}
+function watchDeals(){
+ if(unsub){unsub();unsub=null}
+ deals=[];loaded=false;
+ if(!db||!area){loaded=true;return render()}
+ clearTimeout(timer);timer=setTimeout(()=>{if(!loaded){$("status").textContent="Deals can't be reached right now. They'll appear when the connection comes back."}},10000);
+ const ids=[...new Set([area.id,area.parent,"us-national"].filter(Boolean))];
+ unsub=db.collection("deals").where("area","in",ids).onSnapshot(s=>{
+  deals=s.docs.map(d=>d.data());if(!s.metadata.fromCache){loaded=true;clearTimeout(timer)}render()},
+  e=>{loaded=true;clearTimeout(timer);$("status").textContent="Deals couldn't load ("+e.code+")."});
+}
+function setZip(z){
+ zip=z;try{localStorage.setItem("gdf-zip",z)}catch(e){}
+ const before=area&&area.id;cat="all";chain="all";render();
+ if((area&&area.id)!==before||!unsub)watchDeals();
+}
+$("f").addEventListener("submit",e=>{e.preventDefault();const z=$("zip").value.replace(/\D/g,"").slice(0,5);if(z.length===5)setZip(z);else $("where").textContent="Use a 5-digit ZIP code."});
+document.addEventListener("click",async e=>{
+ const c=e.target.closest("[data-c]"),s=e.target.closest("[data-s]");
+ if(c){cat=c.dataset.c;render()}
+ if(s){chain=s.dataset.s;render()}
+ const cp=e.target.closest("[data-copy]");
+ if(cp){const t=cp.dataset.copy;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(err){}
+  if(!ok){const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{ok=document.execCommand("copy")}catch(err){}a.remove()}
+  cp.textContent=ok?"Copied":"Select and copy";setTimeout(()=>{cp.textContent="Copy code"},2000)}
+ if(e.target.id==="wide"){wide=!wide;render()}
+ const v=e.target.closest("[data-v]");
+ if(v){view=v.dataset.v==="save"?"save":"store";try{localStorage.setItem("gdf-view",view)}catch(err){}render()}
+ if(e.target.id==="ask"&&db){
+  const p=zip.slice(0,3),stt=stOfZip(zip);e.target.disabled=true;
+  try{await db.doc("requests/"+stt.toLowerCase()+"-"+p).set({state:stt,prefix:p,at:new Date().toISOString()});$("askmsg").textContent="Added to the queue."}
+  catch(err){e.target.disabled=false;$("askmsg").textContent=err&&err.code==="invalid_argument"?"Your access to this page doesn't allow requests. Ask its owner.":"Couldn't add it. Try again later."}
+ }
+});
+try{const m=JSON.parse($("media").textContent);if(m&&Array.isArray(m.logos)&&Array.isArray(m.photos))MEDIA=m}catch(e){}
+indexMedia();renderCredits();
+render();
+(async()=>{
+ try{db=window.claude&&await window.claude.use("db")}catch(e){db=null}
+ if(!db){loaded=true;$("status").textContent="Sign in to claude.ai to load deals.";return}
+ const t=setTimeout(()=>{if(!areas.length)$("status").textContent="Deals can't be reached right now."},10000);
+ db.collection("areas").onSnapshot(s=>{clearTimeout(t);const before=area&&area.id;areas=s.docs.map(d=>({id:d.id,...d.data()}));render();if((area&&area.id)!==before||!unsub)watchDeals()},e=>{$("status").textContent="Areas couldn't load ("+e.code+")."});
+ db.collection("media").onSnapshot(s=>{DBM=s.docs.map(d=>d.data()).filter(m=>m&&!m.none&&(m.kind==="logo"||m.kind==="photo"));indexMedia();renderCredits();render()},()=>{});
+ db.collection("sources").onSnapshot(s=>{SRC=s.docs.map(d=>d.data()).filter(x=>x&&x.chain);render()},()=>{});
+ db.collection("requests").onSnapshot(s=>{reqs=s.docs.map(d=>d.data()).filter(r=>r&&r.state==="WA");renderSide();if(!area&&zip)render()},()=>{});
+})();
+}
+</script>
+</body>
+</html>
